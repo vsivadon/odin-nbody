@@ -1,15 +1,16 @@
 package main
 
+import "base:intrinsics"
 import "core:fmt"
-
+import "core:math/linalg"
 import "glhf"
+import "glhf/primitives"
 
 import gl "vendor:OpenGL"
 import "vendor:glfw"
 
 GL_MAJOR_VERSION :: 4
 GL_MINOR_VERSION :: 6
-
 
 main :: proc() {
 	using glhf
@@ -31,15 +32,14 @@ main :: proc() {
 	event_callback_data: EventCallbackData
 	set_callback_data(&event_callback_data, &event_handler, &camera)
 
-	// Mesh
-	// Shader
-	files := [2]string{"resources/basic/vertex.glsl", "resources/basic/frag.glsl"}
-	types := [2]gl.Shader_Type{.VERTEX_SHADER, .FRAGMENT_SHADER}
-	shader, ok := load_shader(files, types)
-	// Vertex data
-	vsizes := []i32{3, 3} // n_of_f32 per attrib
-	vertex_data := []f32{-1, -1, -5, 1, 0, 0, 1, -1, -5, 0, 1, 0, 0, 1, -5, 0, 0, 1}
-	mesh := create_mesh_points_3D(vsizes, 3, shader, &vertex_data)
+	// Points
+	vertices := []primitives.PointsVertex {
+		// --- Pos ----- Color ---
+		{pos = {-1, -1, -5}, color = {1, 0, 0}},
+		{pos = {1, -1, -5}, color = {0, 1, 0}},
+		{pos = {0, 1, -5}, color = {0, 0, 1}},
+	}
+	mesh := primitives.create_points(vertices)
 	defer destroy_mesh(&mesh)
 
 	init()

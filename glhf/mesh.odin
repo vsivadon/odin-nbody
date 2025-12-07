@@ -24,7 +24,7 @@ create_mesh_points_3D :: proc(
 	vsizes: []i32,
 	n_points: i32,
 	shader: Shader,
-	vertex_data: ^[]f32,
+	vertex_data: rawptr,
 ) -> Mesh {
 	mesh: Mesh
 
@@ -38,7 +38,7 @@ create_mesh_points_3D :: proc(
 	n_f32_per_vertex := math.sum(vsizes)
 	vertex_per_primitive: i32 = 1
 	size := size_of(f32) * n_points * vertex_per_primitive * n_f32_per_vertex
-	gl.BufferData(gl.ARRAY_BUFFER, int(size), &(vertex_data[0]), gl.STATIC_DRAW)
+	gl.BufferData(gl.ARRAY_BUFFER, int(size), vertex_data, gl.STATIC_DRAW)
 
 	// Vao
 	mesh.vao = create_vao()
@@ -64,6 +64,7 @@ create_mesh_points_3D :: proc(
 destroy_mesh :: proc(mesh: ^Mesh) {
 	gl.DeleteBuffers(1, &mesh.vbo)
 	destroy_vao(&mesh.vao)
+	destroy_shader(mesh.shader)
 }
 
 set_vertices :: proc(mesh: ^Mesh, vertices: []f32) {
