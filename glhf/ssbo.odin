@@ -41,9 +41,22 @@ create_ssbo_dyn :: proc(data: ^[dynamic]$E) -> SSBO {
 	return ssbo
 }
 
+/*
+   Create SSBO from array length
+   Destroy : defer destroy_ssbo
+*/
+create_ssbo_len :: proc(len: i32, $T: typeid) -> SSBO {
+	ssbo: SSBO
+	gl.GenBuffers(1, &ssbo)
+	bind_ssbo(ssbo)
+	gl.BufferStorage(gl.SHADER_STORAGE_BUFFER, size_of(T) * int(len), nil, gl.MAP_READ_BIT)
+	return ssbo
+}
+
 create_ssbo :: proc {
 	create_ssbo_arr,
 	create_ssbo_dyn,
+	create_ssbo_len,
 }
 
 /* Destroy Shader Storage Buffer Object */
@@ -54,7 +67,7 @@ destroy_ssbo :: proc(ssbo: ^SSBO) {
 /* Transfer Shader Storage Buffer Object GPU memory to CPU static array */
 ssbo_to_cpu_arr :: proc(ssbo: SSBO, data: ^[$N]$E) {
 	bind_ssbo(ssbo)
-	gl.getBufferSubData(gl.SHADER_STORAGE_BUFFER, 0, size_of(E) * N, data)
+	gl.GetBufferSubData(gl.SHADER_STORAGE_BUFFER, 0, size_of(E) * N, data)
 }
 
 /* Transfer Shader Storage Buffer Object GPU memory to CPU static array */
@@ -73,4 +86,15 @@ bind_ssbo_to_shader :: proc(ssbo: SSBO, shader: Shader, binding: u32) {
 	bind_shader(shader)
 	bind_ssbo(ssbo)
 	gl.BindBufferBase(gl.SHADER_STORAGE_BUFFER, binding, ssbo)
+}
+
+/* Run compute shader */
+run_compute_shader :: proc(shader: Shader, nwork_groups: [3]u32) {
+	bind_shader(shader)
+	gl.DispatchCompute(nwork_groups.x, nwork_groups.y, nwork_groups.z)
+}
+
+/* Wait for computation is finished */
+wait_compute_shader :: proc() {
+	gl.MemoryBarrier(gl.ALL_BARRIER_BITS)
 }

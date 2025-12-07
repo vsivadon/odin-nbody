@@ -1,12 +1,8 @@
 package main
 
-import "base:intrinsics"
-import "core:fmt"
-import "core:math/linalg"
 import "glhf"
 import "glhf/primitives"
 
-import gl "vendor:OpenGL"
 import "vendor:glfw"
 
 GL_MAJOR_VERSION :: 4
@@ -15,7 +11,8 @@ GL_MINOR_VERSION :: 6
 main :: proc() {
 	using glhf
 
-	width: i32 = 1000
+	N :: 18
+	width: i32 = 1200
 	height: i32 = 800
 
 	// Window (and GLFW/GL initialization)
@@ -32,17 +29,9 @@ main :: proc() {
 	event_callback_data: EventCallbackData
 	set_callback_data(&event_callback_data, &event_handler, &camera)
 
-	// Points
-	vertices := []primitives.PointsVertex {
-		// --- Pos ----- Color ---
-		{pos = {-1, -1, -5}, color = {1, 0, 0}},
-		{pos = {1, -1, -5}, color = {0, 1, 0}},
-		{pos = {0, 1, -5}, color = {0, 0, 1}},
-	}
-	mesh := primitives.create_points(vertices)
-	defer destroy_mesh(&mesh)
-
-	init()
+	// Create Points
+	mesh, pos_ssbo := primitives.create_points_from_ssbo(N)
+	defer primitives.destroy_points_from_ssbo(&mesh, &pos_ssbo)
 
 	for (!glfw.WindowShouldClose(window)) {
 		glfw.PollEvents()
@@ -53,27 +42,9 @@ main :: proc() {
 		// Update projection
 		projection = get_projection(&camera, width, height)
 
-		draw_point_mesh(&mesh, &camera, &projection)
-
-		update()
-		draw()
+		// Draw points
+		primitives.draw_points_from_ssbo(&mesh, pos_ssbo, &camera, &projection)
 
 		glfw.SwapBuffers((window))
 	}
-
-	exit()
-}
-
-init :: proc() {
-}
-update :: proc() {
-}
-
-draw :: proc() {
-
-	// Own drawing code here
-}
-
-// Termination code
-exit :: proc() {
 }

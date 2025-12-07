@@ -77,6 +77,8 @@ draw_point_mesh :: proc(mesh: ^Mesh, camera: ^Camera, proj: ^matrix[4, 4]f32) {
 	view := get_view_matrix(camera)
 	shader_set(mesh.shader, "view", &view)
 	shader_set(mesh.shader, "projection", proj)
+	shader_set(mesh.shader, "N", mesh.n_primitives)
 	bind_vao(mesh.vao)
-	gl.DrawArrays(gl.POINTS, 0, mesh.n_primitives)
+	// gl.DrawArrays(gl.POINTS, 0, mesh.n_primitives)
+	gl.DrawArraysInstanced(gl.POINTS, 0, 1, mesh.n_primitives)
 }
