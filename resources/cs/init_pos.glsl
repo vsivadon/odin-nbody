@@ -13,10 +13,8 @@ uint idx(uvec3 id) {
 
 void main() {
   uvec3 id = gl_GlobalInvocationID;
-
   if (id.x >= N || id.y >= N || id.z >= N)
     return;
-
   uint i = idx(id);
 
   float dx = 1.0;

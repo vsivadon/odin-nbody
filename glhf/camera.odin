@@ -15,10 +15,11 @@ CameraMovement :: enum {
 Camera :: struct {
 	pos, front, up, right, worldup:       Vec3,
 	yaw, pitch, speed, sensitivity, zoom: f32,
+	projection:                           matrix[4, 4]f32,
 }
 
 /* Create a Camera with default settings. */
-create_camera :: proc() -> Camera {
+create_camera :: proc(width, height: i32) -> Camera {
 	camera: Camera
 	camera.pos = {0, 0, 0}
 	camera.front = {0, 0, -1}
@@ -31,6 +32,8 @@ create_camera :: proc() -> Camera {
 	camera.speed = 10
 	camera.sensitivity = 0.05
 	camera.zoom = 45
+
+	set_projection(&camera, width, height)
 
 	return camera
 }
@@ -98,7 +101,13 @@ process_camera_scroll_input :: proc(camera: ^Camera, yoffset: f32) {
 	}
 }
 
-get_projection :: proc(camera: ^Camera, width, height: i32) -> matrix[4, 4]f32 {
+set_projection :: proc(camera: ^Camera, width, height: i32) {
 	using linalg
-	return matrix4_perspective(math.to_radians(camera.zoom), f32(width) / f32(height), 0.1, 100)
+
+	camera.projection = matrix4_perspective(
+		math.to_radians(camera.zoom),
+		f32(width) / f32(height),
+		0.1,
+		100,
+	)
 }

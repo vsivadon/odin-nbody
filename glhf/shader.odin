@@ -11,28 +11,34 @@ Shader :: u32
 /*
   Load shader program from shader files and their shader types.
   Call:
-    files := \[2]string{"resources/vertex.glsl, "resources/frag.glsl"}
-    types := \[2]gl.Shader_Type{.VERTEX_SHADER, .FRAGMENT_SHADER}
-    shader, ok := load_shader(files, types)
+  ```
+    shader, ok := load_shader(
+      {"resources/vertex.glsl, "resources/frag.glsl"},
+      {.VERTEX_SHADER, .FRAGMENT_SHADER}
+    )
+  ```
 
   Destroy : defer destroy_shader(shader_program)
  */
-load_shader :: proc(files: [$N]string, types: [N]gl.Shader_Type) -> (program: Program, ok: bool) {
-	shaders: [N]Shader
+load_shader :: proc(files: []string, types: []gl.Shader_Type) -> (program: Program, ok: bool) {
+	shader: Shader
+	shaders: [dynamic]Shader
 	code: []byte
 
-	for i in 0 ..< N {
+	for i in 0 ..< len(files) {
 		if code, ok = os.read_entire_file(files[i]); !ok {
 			fmt.println("Couldn't load shader file : ", files[i])
 			return
 		}
 		defer delete(code)
-		if shaders[i], ok = gl.compile_shader_from_source(string(code), types[i]); !ok {
+		if shader, ok = gl.compile_shader_from_source(string(code), types[i]); !ok {
 			fmt.println("Couldn't compile shader, from file :", files[i])
 			return
 		}
+		append(&shaders, shader)
 	}
 	defer for shader in shaders {gl.DeleteShader(shader)}
+	defer delete(shaders)
 
 	if program, ok = gl.create_and_link_program(shaders[:]); !ok {
 		fmt.println("Couldn't create and link shader programs")

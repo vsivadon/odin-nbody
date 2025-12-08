@@ -10,9 +10,7 @@ import "../glhf"
 fail_shader_file_read :: proc(t: ^testing.T) {
 	using glhf
 
-	files := [1]string{"dummy"}
-	types := [1]gl.Shader_Type{.VERTEX_SHADER}
-	shader, ok := load_shader(files, types)
+	shader, ok := load_shader({"dummy"}, {.VERTEX_SHADER})
 	testing.expect(t, !ok, "Shader load from dummy file did not return ok=false")
 }
 
@@ -24,8 +22,6 @@ fail_shader_compile :: proc(t: ^testing.T) {
 	window := initialize(1, 1, "1")
 	defer terminate(window)
 
-	files := [1]string{"resources/test/vertex.glsl"}
-	types := [1]gl.Shader_Type{.VERTEX_SHADER}
-	shader, ok := load_shader(files, types)
+	shader, ok := load_shader({"resources/test/vertex.glsl"}, {.VERTEX_SHADER})
 	testing.expect(t, !ok, "Shader shouldn't have compiled")
 }

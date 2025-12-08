@@ -1,5 +1,7 @@
 package main
 
+import "core:math"
+
 import "glhf"
 import "glhf/primitives"
 
@@ -20,8 +22,7 @@ main :: proc() {
 	defer terminate(window)
 
 	// Camera
-	camera := create_camera()
-	projection := get_projection(&camera, width, height)
+	camera := create_camera(width, height)
 
 	// Event Handler
 	last_frame_time: f32 = 0
@@ -30,8 +31,16 @@ main :: proc() {
 	set_callback_data(&event_callback_data, &event_handler, &camera)
 
 	// Create Points
-	mesh, pos_ssbo := primitives.create_points_from_ssbo(N)
-	defer primitives.destroy_points_from_ssbo(&mesh, &pos_ssbo)
+	points := primitives.create_points(N)
+	defer primitives.destroy_points(&points)
+
+	// Update points Compute Shader
+	cs, ok := load_shader({"resources/cs/update.glsl"}, {.COMPUTE_SHADER})
+	defer destroy_shader(cs)
+	// Bind SSBO - Shader
+	bind_ssbo_to_shader(points.pos_ssbo, cs, 0)
+	shader_set(cs, "N", N)
+
 
 	for (!glfw.WindowShouldClose(window)) {
 		glfw.PollEvents()
@@ -40,10 +49,15 @@ main :: proc() {
 		clear_color()
 
 		// Update projection
-		projection = get_projection(&camera, width, height)
+		set_projection(&camera, width, height)
+
+		// Run
+		n_wgroup := cast(u32)math.ceil(f32(N / 3.0 + 1) / 8.0)
+		run_compute_shader(cs, {n_wgroup, n_wgroup, n_wgroup})
+		wait_compute_shader()
 
 		// Draw points
-		primitives.draw_points_from_ssbo(&mesh, pos_ssbo, &camera, &projection)
+		primitives.draw_points(&points, &camera)
 
 		glfw.SwapBuffers((window))
 	}
