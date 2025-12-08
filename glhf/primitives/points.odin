@@ -50,7 +50,7 @@ create_points_mesh_from_ssbo :: proc(n_points: i32) -> glhf.Mesh {
 	// Mesh
 	mesh: Mesh
 	//
-	mesh.n_primitives = n_points
+	mesh.n_primitives = n_points * n_points * n_points
 	// Shader
 	files := [2]string{"resources/from_ssbo/vertex.glsl", "resources/basic/frag.glsl"}
 	types := [2]gl.Shader_Type{.VERTEX_SHADER, .FRAGMENT_SHADER}
@@ -68,7 +68,7 @@ create_points_mesh_from_ssbo :: proc(n_points: i32) -> glhf.Mesh {
 create_points_ssbo :: proc(n_points: i32) -> glhf.SSBO {
 	using glhf
 
-	ssbo := create_ssbo(4 * n_points, f32)
+	ssbo := create_ssbo(4 * n_points * n_points * n_points, f32)
 
 	// Initialize with compute shader
 	files := [1]string{"resources/cs/init_pos.glsl"}
@@ -81,8 +81,8 @@ create_points_ssbo :: proc(n_points: i32) -> glhf.SSBO {
 	shader_set(cs, "N", n_points)
 
 	// Run
-	n_wgroup := cast(u32)math.ceil(f32(n_points + 1) / 8.0)
-	run_compute_shader(cs, {n_wgroup, 1, 1})
+	n_wgroup := cast(u32)math.ceil(f32(n_points / 3.0 + 1) / 8.0)
+	run_compute_shader(cs, {n_wgroup, n_wgroup, n_wgroup})
 	wait_compute_shader()
 
 	return ssbo

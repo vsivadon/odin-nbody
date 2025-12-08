@@ -10,7 +10,7 @@ uniform mat4 projection;
 void main() {
   uint i = gl_InstanceID;
 
-  if (i >= N)
+  if (i >= N*N*N)
     return;
 
   gl_Position = projection * view * vec4(pos[i].xyz, 1.0f);

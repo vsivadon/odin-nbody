@@ -1,27 +1,29 @@
 #version 460
 
-layout(local_size_x = 8, local_size_y = 1, local_size_z = 1) in;
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 
 uniform int N;
 
 layout (binding = 0, std430) buffer pos_buffer { vec4 pos[]; };
 layout (binding = 1, std430) buffer colors_buffer { vec3 colors[]; };
 
-void main() {
-  uint i = gl_GlobalInvocationID.x;
+uint idx(uvec3 id) {
+  return id.x + id.y*N + id.z*N*N;
+}
 
-  if (i >= N)
+void main() {
+  uvec3 id = gl_GlobalInvocationID;
+
+  if (id.x >= N || id.y >= N || id.z >= N)
     return;
 
-  float xpos = -2 + float(i);
-  pos[i] = vec4(xpos, 0, -5, 0);
+  uint i = idx(id);
 
-  // if (i == 0)
-  //   pos[i] = vec3(-1, -1, -5);
-  // else if (i == 1)
-  //   pos[i] = vec3(1, -1, -5);
-  // else if (i == 2)
-  //   pos[i] = vec3(0, 1, -5);
-  // else
-  //   pos[i] = vec3(0, 0, -5);
+  float dx = 1.0;
+  float offset = -N*dx;
+  float x = id.x * dx;
+  float y = id.y * dx;
+  float z = -5 + id.z * dx;
+
+  pos[i] = vec4(x, y, z, 0);
 }
