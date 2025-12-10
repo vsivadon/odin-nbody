@@ -7,6 +7,7 @@ import gl "vendor:OpenGL"
 
 Program :: u32
 Shader :: u32
+ComputeShader :: u32
 
 /*
   Load shader program from shader files and their shader types.

@@ -34,13 +34,6 @@ main :: proc() {
 	points := primitives.create_points(N)
 	defer primitives.destroy_points(&points)
 
-	// Update points Compute Shader
-	cs, ok := load_shader({"resources/cs/update.glsl"}, {.COMPUTE_SHADER})
-	defer destroy_shader(cs)
-	// Bind SSBO - Shader
-	bind_ssbo_to_shader(points.pos_ssbo, cs, 0)
-	shader_set(cs, "N", N)
-
 
 	for (!glfw.WindowShouldClose(window)) {
 		glfw.PollEvents()
@@ -51,13 +44,11 @@ main :: proc() {
 		// Update projection
 		set_projection(&camera, width, height)
 
-		// Run
-		n_wgroup := cast(u32)math.ceil(f32(N / 3.0 + 1) / 8.0)
-		run_compute_shader(cs, {n_wgroup, n_wgroup, n_wgroup})
-		wait_compute_shader()
+		// Update points
+		primitives.update(points)
 
 		// Draw points
-		primitives.draw_points(&points, &camera)
+		primitives.draw_points(points, &camera)
 
 		glfw.SwapBuffers((window))
 	}
