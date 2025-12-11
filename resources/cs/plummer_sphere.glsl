@@ -61,7 +61,7 @@ void main() {
 
   uint seed = uint(id.x * 1973 + id.y * 9277 + id.z * 26699);
 
-  float a = 2.0; // Plummer scale radius
+  float a = 5.0; // Plummer scale radius
 
   vec3 p = initPlummerPosition(seed, a);
   pos[i] = vec4(0,0,-10,0.0) + vec4(p, 0.0);

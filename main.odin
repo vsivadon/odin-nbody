@@ -1,7 +1,5 @@
 package main
 
-import "core:math"
-
 import "glhf"
 import "glhf/primitives"
 
@@ -13,7 +11,7 @@ GL_MINOR_VERSION :: 6
 main :: proc() {
 	using glhf
 
-	N :: 32
+	N :: 40
 	width: i32 = 1800
 	height: i32 = 1100
 

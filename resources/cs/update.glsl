@@ -7,6 +7,7 @@ uniform int N;
 
 layout (binding = 0, std430) buffer pos_buffer { vec4 pos[]; };
 layout (binding = 1, std430) buffer vel_buffer { vec4 vel[]; };
+layout (binding = 2, std430) buffer rho_buffer { float rho[]; };
 
 const float G = 0.1;
 const float eps = 0.1;
@@ -17,7 +18,7 @@ uint idx(uvec3 id) {
   return id.x + id.y*N + id.z*N*N;
 }
 
-vec4 get_acc(vec4 posi, uint i) {
+vec4 get_acc(vec4 posi, uint i, inout float density) {
   vec4 acc = vec4(0.0);
 
   for (int j=0 ; j<N*N*N ; j++) {
@@ -31,6 +32,7 @@ vec4 get_acc(vec4 posi, uint i) {
     vec4 dunit = vec4(d.x*idmag, d.y*idmag, d.z*idmag, 0.0);
 
     acc += dunit * G * idmag*idmag;
+    density += idmag;
   }
   return clamp(acc, -max_acc, max_acc);
 }
@@ -41,10 +43,12 @@ void main() {
     return;
   uint i = idx(id);
 
-  vec4 acc = get_acc(pos[i], i);
+  float density = 0.0;
+  vec4 acc = get_acc(pos[i], i, density);
   vel[i] += acc * dt ;
 
   pos[i] += vel[i] * dt;
+  rho[i] = density;
 
   // barrier();
 
