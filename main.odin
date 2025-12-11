@@ -13,9 +13,9 @@ GL_MINOR_VERSION :: 6
 main :: proc() {
 	using glhf
 
-	N :: 8
-	width: i32 = 1200
-	height: i32 = 800
+	N :: 32
+	width: i32 = 1800
+	height: i32 = 1100
 
 	// Window (and GLFW/GL initialization)
 	window := initialize(width, height, "NBody")
@@ -45,7 +45,7 @@ main :: proc() {
 		set_projection(&camera, width, height)
 
 		// Update points
-		primitives.update(points)
+		primitives.update(points, dt)
 
 		// Draw points
 		primitives.draw_points(points, &camera)

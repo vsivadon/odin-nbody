@@ -3,12 +3,36 @@
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 
 uniform int N;
+// uniform float dt;
 
 layout (binding = 0, std430) buffer pos_buffer { vec4 pos[]; };
 layout (binding = 1, std430) buffer vel_buffer { vec4 vel[]; };
 
+const float G = 0.1;
+const float eps = 0.1;
+const float dt = 0.005;
+const float max_acc = 100.0;
+
 uint idx(uvec3 id) {
   return id.x + id.y*N + id.z*N*N;
+}
+
+vec4 get_acc(vec4 posi, uint i) {
+  vec4 acc = vec4(0.0);
+
+  for (int j=0 ; j<N*N*N ; j++) {
+    if (i==j) continue;
+
+    // Distance
+    vec4 d = pos[j] - posi;
+    // float dmag = 1e-7 + sqrt(d.x*d.x + d.y*d.y + d.z*d.z);
+    float idmag = inversesqrt(d.x*d.x + d.y*d.y + d.z*d.z);
+
+    vec4 dunit = vec4(d.x*idmag, d.y*idmag, d.z*idmag, 0.0);
+
+    acc += dunit * G * idmag*idmag;
+  }
+  return clamp(acc, -max_acc, max_acc);
 }
 
 void main() {
@@ -17,5 +41,13 @@ void main() {
     return;
   uint i = idx(id);
 
-  pos[i] += vel[i];
+  vec4 acc = get_acc(pos[i], i);
+  vel[i] += acc * dt ;
+
+  pos[i] += vel[i] * dt;
+
+  // barrier();
+
+  // acc = get_acc(pos[i], i);
+  // vel[i] += acc * dt * 0.5;
 }

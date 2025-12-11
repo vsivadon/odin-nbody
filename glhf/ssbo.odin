@@ -60,20 +60,6 @@ create_ssbo :: proc {
 	create_ssbo_len,
 }
 
-init_ssbo_3D :: proc(ssbo: SSBO, cs_file: string, N: i32) {
-	// Initialize with compute shader
-	cs, ok := load_shader({cs_file}, {.COMPUTE_SHADER})
-	defer destroy_shader(cs)
-
-	// Bind SSBO - Shader
-	bind_ssbo_to_shader(ssbo, cs, 0)
-	shader_set(cs, "N", N)
-
-	// Run
-	n_wgroup := cast(u32)math.ceil(f32(N / 3.0 + 1) / 8.0)
-	run_compute_shader(cs, {n_wgroup, n_wgroup, n_wgroup})
-	wait_compute_shader()
-}
 
 /* Destroy Shader Storage Buffer Object */
 destroy_ssbo :: proc(ssbo: ^SSBO) {

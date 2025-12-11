@@ -29,7 +29,7 @@ create_camera :: proc(width, height: i32) -> Camera {
 
 	camera.yaw = -90
 	camera.pitch = 0
-	camera.speed = 10
+	camera.speed = 20
 	camera.sensitivity = 0.05
 	camera.zoom = 45
 
