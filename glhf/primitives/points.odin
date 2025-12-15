@@ -1,7 +1,6 @@
 package primitives
 
 import glhf ".."
-import "core:fmt"
 
 import "core:math"
 import gl "vendor:OpenGL"
@@ -85,7 +84,7 @@ create_ssbos :: proc(N: i32) -> (glhf.SSBO, glhf.SSBO, glhf.SSBO) {
 	rho_ssbo := glhf.create_ssbo(N * N * N, f32)
 
 	// Initialize with compute shader
-	cs, ok := load_shader({"resources/cs/plummer_sphere.glsl"}, {.COMPUTE_SHADER})
+	cs, ok := load_shader({"resources/cs/uniform_spheres.glsl"}, {.COMPUTE_SHADER})
 	defer destroy_shader(cs)
 
 	// Bind SSBO - Shader

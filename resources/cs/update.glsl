@@ -9,7 +9,7 @@ layout (binding = 0, std430) buffer pos_buffer { vec4 pos[]; };
 layout (binding = 1, std430) buffer vel_buffer { vec4 vel[]; };
 layout (binding = 2, std430) buffer rho_buffer { float rho[]; };
 
-const float G = 0.1;
+const float G = 0.1f;
 const float eps = 0.1;
 const float dt = 0.005;
 const float max_acc = 100.0;
@@ -34,6 +34,7 @@ vec4 get_acc(vec4 posi, uint i, inout float density) {
     acc += dunit * G * idmag*idmag;
     density += idmag;
   }
+  // return acc;
   return clamp(acc, -max_acc, max_acc);
 }
 

@@ -19,7 +19,7 @@ void main() {
 
   gl_Position = projection * view * vec4(pos[i].xyz, 1.0f);
 
-  vec3 blue = vec3(0.3f, 0.2f, 1.0f);
-  vec3 rhoc = vec3(1.0f, 0.2f, 1.0f);
+  vec3 blue = vec3(0.0f, 0.0f, 1.0f);
+  vec3 rhoc = vec3(1.0f, 0.0f, 0.0f);
   color = mix(blue, rhoc, rho[i]/50000.0f);
 }

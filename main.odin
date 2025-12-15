@@ -11,7 +11,7 @@ GL_MINOR_VERSION :: 6
 main :: proc() {
 	using glhf
 
-	N :: 40
+	N :: 32
 	width: i32 = 1800
 	height: i32 = 1100
 
